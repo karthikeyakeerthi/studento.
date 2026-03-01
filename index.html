@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studento — We Write. You Chill.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  /* ─── RESET & BASE ─────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0b1120;
+    --bg2: #0f172a;
+    --cyan: #00ffff;
+    --blue: #3b82f6;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --cyan-dim: rgba(0,255,255,0.12);
+    --cyan-glow: 0 0 30px rgba(0,255,255,0.25);
+    --font-d: 'Syne', sans-serif;
+    --font-b: 'DM Sans', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: #fff;
+    font-family: var(--font-b);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,255,255,0.25); border-radius: 3px; }
+  a { text-decoration: none; color: inherit; }
+
+  /* ─── LOADER ───────────────────────────────────────── */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 20px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-logo {
+    font-family: var(--font-d);
+    font-size: 2rem; font-weight: 800;
+    animation: pulseGlow 1.5s ease-in-out infinite;
+  }
+  .loader-logo span { color: var(--cyan); }
+  .loader-ring {
+    width: 44px; height: 44px;
+    border: 3px solid rgba(0,255,255,0.15);
+    border-top-color: var(--cyan);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    box-shadow: 0 0 20px rgba(0,255,255,0.3);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulseGlow {
+    0%,100% { text-shadow: 0 0 20px rgba(0,255,255,0.3); }
+    50% { text-shadow: 0 0 40px rgba(0,255,255,0.8), 0 0 80px rgba(0,255,255,0.3); }
+  }
+
+  /* ─── GRID BG TEXTURE ──────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); pointer-events: none; z-index: 0;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  .orb1 {
+    width: 500px; height: 500px; top: -100px; left: -100px;
+    background: radial-gradient(circle, rgba(0,255,255,0.07) 0%, transparent 70%);
+  }
+  .orb2 {
+    width: 400px; height: 400px; bottom: -100px; right: 10%;
+    background: radial-gradient(circle, rgba(59,130,246,0.07) 0%, transparent 70%);
+    animation-delay: -3s; animation-duration: 10s;
+  }
+  .orb3 {
+    width: 300px; height: 300px; top: 50%; right: -50px;
+    background: radial-gradient(circle, rgba(0,255,255,0.05) 0%, transparent 70%);
+    animation-delay: -5s;
+  }
+  @keyframes orbFloat {
+    0%,100% { transform: translate(0,0) scale(1); opacity: 0.6; }
+    33% { transform: translate(30px,-20px) scale(1.1); opacity: 0.8; }
+    66% { transform: translate(-20px,30px) scale(0.95); opacity: 0.5; }
+  }
+
+  /* ─── GLASS UTILITY ────────────────────────────────── */
+  .glass {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .glass-cyan {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(0,255,255,0.2);
+    box-shadow: 0 0 30px rgba(0,255,255,0.06), inset 0 0 30px rgba(0,255,255,0.02);
+  }
+  .neon-btn {
+    background: linear-gradient(135deg, #00ffff, #00b4d8);
+    color: #0b1120;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 25px rgba(0,255,255,0.3);
+  }
+  .neon-btn:hover {
+    box-shadow: 0 0 50px rgba(0,255,255,0.6), 0 0 100px rgba(0,255,255,0.2);
+    transform: translateY(-2px);
+  }
+  .neon-btn:active { transform: translateY(0); }
+  .section { position: relative; z-index: 1; }
+
+  /* ─── NAVBAR ───────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: 64px;
+    display: flex; align-items: center;
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(11,17,32,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto; padding: 0 24px;
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: var(--font-d);
+    font-size: 1.4rem; font-weight: 800;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-logo .icon-box {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #00ffff, #00b4d8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #0b1120;
+  }
+  .nav-logo span { color: var(--cyan); }
+  .nav-links { display: flex; align-items: center; gap: 28px; }
+  .nav-links a {
+    font-size: 0.875rem; font-weight: 500; color: rgba(255,255,255,0.6);
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-cta {
+    padding: 8px 20px; border-radius: 50px;
+    font-size: 0.875rem; display: flex; align-items: center; gap: 6px;
+  }
+  @media(max-width:640px) {
+    .nav-links { display: none; }
+    .nav-cta span { display: none; }
+  }
+
+  /* ─── HERO ─────────────────────────────────────────── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 80px 24px 60px;
+    text-align: center;
+  }
+  .hero-inner { max-width: 800px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px; border-radius: 50px;
+    font-size: 0.7rem; font-weight: 600;
+    color: var(--cyan); letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 32px;
+    animation: fadeSlideDown 0.7s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--cyan);
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%,100% { box-shadow: 0 0 0 0 rgba(0,255,255,0.6); }
+    50% { box-shadow: 0 0 0 4px rgba(0,255,255,0); }
+  }
+  .hero-h1 {
+    font-family: var(--font-d);
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    font-weight: 800; line-height: 0.92;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    animation: fadeSlideUp 0.8s ease 0.2s both;
+  }
+  .hero-h1 .cyan { color: var(--cyan); }
+  .hero-h1 .cyan-glow {
+    color: var(--cyan);
+    text-shadow: 0 0 30px rgba(0,255,255,0.6), 0 0 60px rgba(0,255,255,0.3);
+  }
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: rgba(255,255,255,0.55);
+    max-width: 560px; margin: 0 auto 40px;
+    line-height: 1.7;
+    animation: fadeSlideUp 0.8s ease 0.35s both;
+  }
+  .hero-ctas {
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+    animation: fadeSlideUp 0.8s ease 0.5s both;
+  }
+  .btn-primary {
+    padding: 14px 32px; border-radius: 16px;
+    font-size: 1rem; display: flex; align-items: center; gap: 8px;
+  }
+  .btn-ghost {
+    padding: 14px 32px; border-radius: 16px;
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.8);
+    transition: all 0.3s ease;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-ghost:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.25);
+    color: white;
+  }
+  .hero-stats {
+    margin-top: 80px;
+    display: flex; gap: 48px; justify-content: center; flex-wrap: wrap;
+    animation: fadeIn 1s ease 0.8s both;
+  }
+  .stat { text-align: center; }
+  .stat-val {
+    font-family: var(--font-d);
+    font-size: 2rem; font-weight: 800;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,255,255,0.5);
+  }
+  .stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+  /* ─── SCROLL INDICATOR ─────────────────────────────── */
+  .scroll-hint {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: rgba(255,255,255,0.25); font-size: 0.7rem; letter-spacing: 0.1em;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-arrow { font-size: 1.2rem; }
+  @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+  /* ─── KEYFRAMES ────────────────────────────────────── */
+  @keyframes fadeSlideDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeSlideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  /* ─── SECTION HEADER ───────────────────────────────── */
+  .sec-tag {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--cyan); margin-bottom: 12px;
+  }
+  .sec-h2 {
+    font-family: var(--font-d);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800; line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  .sec-sub { color: rgba(255,255,255,0.45); max-width: 500px; font-size: 1rem; }
+  .text-center { text-align: center; }
+  .mx-auto { margin-left: auto; margin-right: auto; }
+
+  /* ─── SERVICES ─────────────────────────────────────── */
+  #services { padding: 100px 24px; }
+  .services-grid {
+    max-width: 900px; margin: 60px auto 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+  @media(max-width:640px) { .services-grid { grid-template-columns: 1fr; } }
+  .service-card {
+    border-radius: 24px; padding: 36px;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: default;
+  }
+  .service-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(0,255,255,0.08);
+  }
+  .card-glow {
+    position: absolute; inset: 0; opacity: 0;
+    transition: opacity 0.4s ease;
+    border-radius: 24px;
+    pointer-events: none;
+  }
+  .service-card:hover .card-glow { opacity: 1; }
+  .card-glow-cyan { background: radial-gradient(ellipse at 0% 0%, rgba(0,255,255,0.08) 0%, transparent 60%); }
+  .card-glow-blue { background: radial-gradient(ellipse at 100% 0%, rgba(59,130,246,0.1) 0%, transparent 60%); }
+  .card-icon-wrap {
+    width: 56px; height: 56px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; margin-bottom: 20px;
+  }
+  .icon-cyan { background: rgba(0,255,255,0.1); border: 1px solid rgba(0,255,255,0.2); }
+  .icon-blue { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25); }
+  .card-price-row {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title { font-family: var(--font-d); font-size: 1.6rem; font-weight: 800; }
+  .card-price { text-align: right; }
+  .price-val { font-family: var(--font-d); font-size: 2rem; font-weight: 800; }
+  .price-unit { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .card-desc { font-size: 0.9rem; color: rgba(255,255,255,0.55); margin-bottom: 24px; line-height: 1.7; }
+  .card-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .card-features li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.875rem; color: rgba(255,255,255,0.65);
+  }
+  .check { font-size: 0.9rem; }
+  .card-upload {
+    font-size: 0.75rem; color: rgba(255,255,255,0.3);
+    display: flex; align-items: center; gap: 6px; margin-top: 8px;
+  }
+
+  /* ─── HOW IT WORKS ─────────────────────────────────── */
+  #how { padding: 100px 24px; }
+  .steps-grid {
+    max-width: 900px; margin: 60px auto 0;
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 20px;
+  }
+  @media(max-width:768px) { .steps-grid { grid-template-columns: 1fr 1fr; } }
+  @media(max-width:480px) { .steps-grid { grid-template-columns: 1fr; } }
+  .step-card {
+    border-radius: 20px; padding: 28px 24px;
+    text-align: center; position: relative;
+    transition: transform 0.3s ease;
+  }
+  .step-card:hover { transform: translateY(-4px); }
+  .step-num {
+    font-family: var(--font-d);
+    font-size: 3rem; font-weight: 800;
+    color: rgba(0,255,255,0.12);
+    position: absolute; top: 16px; right: 16px;
+  }
+  .step-icon { font-size: 2.5rem; margin-bottom: 16px; }
+  .step-title { font-family: var(--font-d); font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .step-desc { font-size: 0.825rem; color: rgba(255,255,255,0.45); line-height: 1.6; }
+
+  /* ─── ORDER FORM ───────────────────────────────────── */
+  #order { padding: 100px 24px; }
+  .order-wrap { max-width: 640px; margin: 0 auto; }
+  .form-card { border-radius: 28px; padding: 40px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:520px) { .form-row { grid-template-columns: 1fr; } }
+  .form-group { margin-bottom: 0; }
+  .form-label {
+    display: block;
+    font-size: 0.7rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.45); margin-bottom: 8px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 13px 16px; border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: white; font-family: var(--font-b); font-size: 0.9rem;
+    transition: all 0.3s ease; outline: none;
+  }
+  .form-input:focus, .form-select:focus {
+    border-color: rgba(0,255,255,0.4);
+    background: rgba(255,255,255,0.07);
+    box-shadow: 0 0 0 3px rgba(0,255,255,0.08);
+  }
+  .form-input::placeholder { color: rgba(255,255,255,0.25); }
+  .form-select option { background: #1e293b; }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.5); }
+
+  .upload-zone {
+    border: 2px dashed rgba(0,255,255,0.2);
+    border-radius: 16px; padding: 28px;
+    text-align: center; cursor: pointer;
+    transition: all 0.3s ease; position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: rgba(0,255,255,0.5);
+    background: rgba(0,255,255,0.03);
+  }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 2rem; margin-bottom: 10px; }
+  .upload-text { font-size: 0.875rem; color: rgba(255,255,255,0.5); }
+  .upload-text strong { color: rgba(255,255,255,0.8); display: block; margin-bottom: 4px; }
+  .upload-subtext { font-size: 0.75rem; color: rgba(255,255,255,0.3); margin-top: 4px; }
+
+  .file-preview {
+    display: none; align-items: center; gap: 12px;
+    padding: 12px 16px; border-radius: 12px;
+    background: rgba(0,255,255,0.06);
+    border: 1px solid rgba(0,255,255,0.15);
+    margin-top: 10px;
+  }
+  .file-preview.show { display: flex; }
+  .file-preview-icon { font-size: 1.4rem; }
+  .file-preview-info { flex: 1; }
+  .file-preview-name { font-size: 0.875rem; font-weight: 500; color: white; }
+  .file-preview-size { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+  .file-remove {
+    background: none; border: none; color: rgba(255,82,82,0.7);
+    cursor: pointer; font-size: 1.1rem; padding: 4px;
+    transition: color 0.2s;
+  }
+  .file-remove:hover { color: rgba(255,82,82,1); }
+
+  .cost-box {
+    border-radius: 16px; padding: 18px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(0,255,255,0.05);
+    border: 1px solid rgba(0,255,255,0.15);
+    margin: 20px 0;
+  }
+  .cost-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); }
+  .cost-calc { font-size: 0.875rem; color: rgba(255,255,255,0.55); margin-top: 2px; }
+  .cost-total { font-family: var(--font-d); font-size: 2.2rem; font-weight: 800; color: var(--cyan); text-shadow: 0 0 20px rgba(0,255,255,0.4); }
+
+  .form-submit {
+    width: 100%; padding: 16px; border-radius: 16px;
+    font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .form-note { text-align: center; font-size: 0.78rem; color: rgba(255,255,255,0.25); margin-top: 14px; }
+
+  .error-box {
+    display: none;
+    align-items: center; gap: 8px;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 12px; padding: 12px 16px;
+    font-size: 0.875rem; color: #f87171; margin-bottom: 16px;
+  }
+  .error-box.show { display: flex; }
+
+  .success-card {
+    display: none; border-radius: 28px; padding: 60px 40px;
+    text-align: center;
+  }
+  .success-card.show { display: block; }
+  .success-icon { font-size: 4rem; margin-bottom: 20px; animation: bounceIn 0.6s ease; }
+  @keyframes bounceIn {
+    0% { transform: scale(0); } 60% { transform: scale(1.15); } 100% { transform: scale(1); }
+  }
+  .success-h { font-family: var(--font-d); font-size: 2rem; font-weight: 800; margin-bottom: 10px; }
+  .success-p { color: rgba(255,255,255,0.55); margin-bottom: 30px; }
+
+  /* ─── CONTACT ───────────────────────────────────────── */
+  #contact { padding: 100px 24px; }
+  .contact-card {
+    max-width: 800px; margin: 0 auto;
+    border-radius: 32px; padding: 60px 48px;
+    text-align: center;
+  }
+  @media(max-width:520px) { .contact-card { padding: 40px 24px; } }
+  .contact-btns {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    justify-content: center; margin-top: 36px;
+  }
+  .contact-btn {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 22px; border-radius: 16px;
+    transition: all 0.3s ease; cursor: pointer; border: none;
+    font-family: var(--font-b);
+  }
+  .contact-btn:hover { transform: translateY(-3px); }
+  .cbtn-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .cbtn-meta { text-align: left; }
+  .cbtn-tag { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); }
+  .cbtn-val { font-size: 0.875rem; font-weight: 600; color: white; margin-top: 2px; }
+
+  /* ─── FOOTER ────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 32px 24px; position: relative; z-index: 1;
+  }
+  .footer-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-logo { font-family: var(--font-d); font-size: 1.2rem; font-weight: 800; }
+  .footer-logo span { color: var(--cyan); }
+  .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.3); }
+  .footer-links { display: flex; gap: 10px; }
+  .footer-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; transition: all 0.2s ease; color: rgba(255,255,255,0.5);
+    text-decoration: none;
+  }
+  .footer-icon:hover { background: rgba(0,255,255,0.1); border-color: rgba(0,255,255,0.3); color: var(--cyan); }
+
+  /* ─── WHATSAPP FLOAT ────────────────────────────────── */
+  #wa-float { position: fixed; bottom: 24px; right: 24px; z-index: 200; }
+  .wa-btn {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: none;
+    box-shadow: 0 0 30px rgba(37,211,102,0.4);
+    font-size: 1.6rem; position: relative; z-index: 2;
+    transition: transform 0.3s ease;
+  }
+  .wa-btn:hover { transform: scale(1.1); }
+  .wa-pulse {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: rgba(37,211,102,0.3);
+    animation: waPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes waPulse {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  .wa-popup {
+    position: absolute; bottom: 70px; right: 0;
+    width: 270px; border-radius: 20px; padding: 18px;
+    display: none;
+    animation: popUp 0.25s ease;
+  }
+  .wa-popup.open { display: block; }
+  @keyframes popUp { from { opacity:0; transform:scale(0.9) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  .wa-popup-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .wa-status { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: rgba(255,255,255,0.55); }
+  .wa-dot { width: 7px; height: 7px; border-radius: 50%; background: #25d366; animation: waDot 1.5s ease-in-out infinite; }
+  @keyframes waDot { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+  .wa-close { background: none; border: none; color: rgba(255,255,255,0.35); cursor: pointer; font-size: 1rem; }
+  .wa-close:hover { color: rgba(255,255,255,0.7); }
+  .wa-msg { font-size: 0.875rem; color: rgba(255,255,255,0.75); line-height: 1.5; margin-bottom: 14px; }
+  .wa-link {
+    display: block; text-align: center; padding: 10px 16px; border-radius: 12px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    color: white; font-weight: 700; font-size: 0.875rem;
+    transition: opacity 0.2s;
+  }
+  .wa-link:hover { opacity: 0.9; }
+
+  /* ─── ADMIN MODAL ───────────────────────────────────── */
+  #admin-overlay {
+    display: none; position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  #admin-overlay.open { display: flex; }
+  .admin-panel {
+    width: 100%; max-width: 960px; max-height: 90vh;
+    border-radius: 28px; overflow: hidden;
+    display: flex; flex-direction: column;
+    background: #0d1829;
+    border: 1px solid rgba(0,255,255,0.15);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 60px rgba(0,255,255,0.05);
+    animation: slideUp 0.35s ease;
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  .admin-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.02);
+    flex-shrink: 0;
+  }
+  .admin-topbar-left { display: flex; align-items: center; gap: 12px; }
+  .admin-title { font-family: var(--font-d); font-size: 1rem; font-weight: 800; }
+  .admin-title span { color: var(--cyan); }
+  .admin-badge {
+    font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 2px 8px; border-radius: 50px;
+    background: rgba(0,255,255,0.1); color: var(--cyan);
+    border: 1px solid rgba(0,255,255,0.2);
+  }
+  .admin-close {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6); padding: 6px 12px; border-radius: 8px;
+    cursor: pointer; font-size: 0.8rem; font-family: var(--font-b);
+    transition: all 0.2s;
+  }
+  .admin-close:hover { background: rgba(255,255,255,0.1); color: white; }
+  .admin-body { display: flex; flex: 1; overflow: hidden; }
+  .admin-sidebar {
+    width: 190px; flex-shrink: 0;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    padding: 20px 12px; display: flex; flex-direction: column; gap: 4px;
+  }
+  @media(max-width:600px) { .admin-sidebar { display: none; } }
+  .admin-tab {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 12px;
+    font-size: 0.875rem; font-weight: 500; cursor: pointer;
+    color: rgba(255,255,255,0.45);
+    transition: all 0.2s; border: none; background: none;
+    text-align: left; width: 100%; font-family: var(--font-b);
+  }
+  .admin-tab:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
+  .admin-tab.active { color: var(--cyan); background: rgba(0,255,255,0.08); }
+  .admin-tab-icon { font-size: 1rem; }
+  .admin-content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* Admin stats */
+  .admin-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+  @media(max-width:640px) { .admin-stats { grid-template-columns: 1fr 1fr; } }
+  .astat {
+    border-radius: 14px; padding: 14px 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .astat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.35); margin-bottom: 6px; }
+  .astat-val { font-family: var(--font-d); font-size: 1.5rem; font-weight: 800; }
+
+  /* Orders table */
+  .orders-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .orders-table th {
+    text-align: left; padding: 10px 12px;
+    font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.35); border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .orders-table td { padding: 12px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+  .orders-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 50px;
+    font-size: 0.72rem; font-weight: 600;
+  }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .status-pending { background: rgba(251,191,36,0.12); color: #fbbf24; }
+  .status-pending .status-dot { background: #fbbf24; }
+  .status-in_progress { background: rgba(59,130,246,0.12); color: #60a5fa; }
+  .status-in_progress .status-dot { background: #60a5fa; }
+  .status-done { background: rgba(34,197,94,0.12); color: #4ade80; }
+  .status-done .status-dot { background: #4ade80; }
+  .status-select {
+    padding: 4px 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+    border: none; cursor: pointer; font-family: var(--font-b); outline: none;
+  }
+
+  /* Price / content editors */
+  .editor-section { margin-bottom: 28px; }
+  .editor-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); margin-bottom: 10px; display: block; }
+  .price-input-wrap { display: flex; align-items: center; }
+  .price-prefix {
+    padding: 12px 14px; border-radius: 12px 0 0 12px;
+    background: rgba(0,255,255,0.08); border: 1px solid rgba(0,255,255,0.2);
+    border-right: none; font-size: 1.1rem; font-weight: 700; color: var(--cyan);
+  }
+  .price-input {
+    flex: 1; padding: 12px 14px;
+    border-radius: 0 12px 12px 0;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: white; font-family: var(--font-d); font-size: 1.5rem; font-weight: 800;
+    outline: none; transition: all 0.3s;
+  }
+  .price-input:focus { border-color: rgba(0,255,255,0.35); background: rgba(255,255,255,0.07); }
+  .content-textarea {
+    width: 100%; padding: 14px 16px; border-radius: 14px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: white; font-family: var(--font-b); font-size: 0.9rem; line-height: 1.6;
+    resize: vertical; outline: none; transition: all 0.3s; min-height: 90px;
+  }
+  .content-textarea:focus { border-color: rgba(0,255,255,0.35); background: rgba(255,255,255,0.07); }
+  .save-btn {
+    padding: 11px 24px; border-radius: 12px;
+    font-size: 0.875rem; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .save-msg {
+    font-size: 0.8rem; padding: 8px 14px; border-radius: 10px;
+    background: rgba(34,197,94,0.1); color: #4ade80;
+    border: 1px solid rgba(34,197,94,0.2);
+    display: none;
+  }
+  .save-msg.show { display: inline-block; }
+
+  /* Admin login */
+  #admin-login { padding: 20px; }
+  .login-card { max-width: 380px; margin: 40px auto; }
+
+  /* ─── SCROLL ANIMATIONS ─────────────────────────────── */
+  .fade-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  .fade-up:nth-child(2) { transition-delay: 0.1s; }
+  .fade-up:nth-child(3) { transition-delay: 0.2s; }
+  .fade-up:nth-child(4) { transition-delay: 0.3s; }
+
+  /* ─── FORMS GAP ─────────────────────────────────────── */
+  .form-fields { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ─── SERVICE TYPE PILLS ────────────────────────────── */
+  .service-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .service-pill {
+    padding: 14px; border-radius: 14px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    transition: all 0.25s ease; text-align: center;
+    font-weight: 600; font-size: 0.875rem; color: rgba(255,255,255,0.5);
+  }
+  .service-pill.selected {
+    border-color: rgba(0,255,255,0.4);
+    background: rgba(0,255,255,0.08);
+    color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,255,255,0.08);
+  }
+  .service-pill .pill-icon { font-size: 1.4rem; margin-bottom: 4px; }
+  .service-pill .pill-price { font-size: 0.75rem; color: rgba(255,255,255,0.35); margin-top: 2px; }
+  .service-pill.selected .pill-price { color: rgba(0,255,255,0.6); }
+
+  /* ─── HIDDEN ADMIN TRIGGER ──────────────────────────── */
+  .admin-trigger {
+    position: fixed; bottom: 24px; left: 24px; z-index: 200;
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 0.9rem; color: rgba(255,255,255,0.15);
+    transition: all 0.2s;
+  }
+  .admin-trigger:hover { color: rgba(255,255,255,0.5); border-color: rgba(255,255,255,0.15); }
+
+  /* ─── MOBILE TABS (admin) ───────────────────────────── */
+  .admin-mobile-tabs {
+    display: none; padding: 12px 16px; gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    overflow-x: auto;
+  }
+  @media(max-width:600px) { .admin-mobile-tabs { display: flex; } }
+  .admin-mobile-tab {
+    padding: 6px 14px; border-radius: 50px;
+    font-size: 0.8rem; font-weight: 600; white-space: nowrap;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.45); cursor: pointer;
+    font-family: var(--font-b); transition: all 0.2s;
+  }
+  .admin-mobile-tab.active { background: rgba(0,255,255,0.1); border-color: rgba(0,255,255,0.3); color: var(--cyan); }
+
+  .table-wrap { overflow-x: auto; }
+  .empty-orders { text-align: center; padding: 48px; color: rgba(255,255,255,0.25); font-size: 0.875rem; }
+
+  /* ─── MISC ──────────────────────────────────────────── */
+  .section-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); margin: 0 auto; max-width: 600px; }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Stud<span>ento</span></div>
+  <div class="loader-ring"></div>
+</div>
+
+<!-- BACKGROUND ORBS -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="icon-box">✏️</div>
+      Stud<span>ento</span>
+    </div>
+    <div class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#how">How It Works</a>
+      <a href="#order">Order</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a href="tel:9391075296" class="neon-btn nav-cta">
+      📞 <span>Call Now</span>
+    </a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════ HERO ═══════════════════════════ -->
+<section id="hero" class="section" style="position:relative;">
+  <div class="hero-inner">
+    <div class="hero-badge glass-cyan">
+      <div class="badge-dot"></div>
+      Student Service That Actually Slaps
+    </div>
+
+    <h1 class="hero-h1">
+      We write.<br>
+      <span class="cyan-glow">You chill.</span>
+    </h1>
+
+    <p class="hero-sub" id="hero-text">
+      Too many assignments? No time to write records? Don't worry. Studento helps you finish your work fast and easy. Upload your reference. We write it. You relax.
+    </p>
+
+    <div class="hero-ctas">
+      <a href="#order" class="neon-btn btn-primary">⚡ Place Your Order</a>
+      <a href="#services" class="btn-ghost">See Services ↓</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-val" id="stat-assign">₹3</div>
+        <div class="stat-label">per page · assignments</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" id="stat-record">₹4</div>
+        <div class="stat-label">per page · records</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">100%</div>
+        <div class="stat-label">stress-free delivery</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span style="letter-spacing:0.15em;font-size:0.65rem;">SCROLL</span>
+    <div class="scroll-arrow">↓</div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════ SERVICES ══════════════════════ -->
+<section id="services" class="section">
+  <div style="text-align:center;padding:0 24px;">
+    <div class="sec-tag">What we do</div>
+    <h2 class="sec-h2">Two services. <span style="color:var(--cyan)">Zero stress.</span></h2>
+    <p class="sec-sub mx-auto">Pick what you need, upload your files, and let us handle the rest while you binge that show.</p>
+  </div>
+
+  <div class="services-grid">
+    <!-- Assignment Card -->
+    <div class="service-card glass-cyan fade-up">
+      <div class="card-glow card-glow-cyan"></div>
+      <div class="card-icon-wrap icon-cyan">📝</div>
+      <div class="card-price-row">
+        <div class="card-title">Assignments</div>
+        <div class="card-price">
+          <div class="price-val" style="color:var(--cyan)" id="assign-price-display">₹3</div>
+          <div class="price-unit">per page</div>
+        </div>
+      </div>
+      <p class="card-desc" id="assign-desc-display">We write clean and neat assignments based on your reference material.</p>
+      <ul class="card-features">
+        <li><span class="check" style="color:var(--cyan)">✓</span> Based on your reference material</li>
+        <li><span class="check" style="color:var(--cyan)">✓</span> Clean & neat formatting</li>
+        <li><span class="check" style="color:var(--cyan)">✓</span> PDF / Images / Docs upload</li>
+        <li><span class="check" style="color:var(--cyan)">✓</span> Fast turnaround</li>
+      </ul>
+      <div class="card-upload">📁 PDF, Images, Word docs accepted</div>
+    </div>
+
+    <!-- Records Card -->
+    <div class="service-card glass fade-up" style="border-color:rgba(59,130,246,0.2);box-shadow:0 0 30px rgba(59,130,246,0.04),inset 0 0 30px rgba(59,130,246,0.01);">
+      <div class="card-glow card-glow-blue"></div>
+      <div class="card-icon-wrap icon-blue">📚</div>
+      <div class="card-price-row">
+        <div class="card-title">Records</div>
+        <div class="card-price">
+          <div class="price-val" style="color:#60a5fa" id="record-price-display">₹4</div>
+          <div class="price-unit">per page</div>
+        </div>
+      </div>
+      <p class="card-desc" id="record-desc-display">We complete your practical records neatly and correctly.</p>
+      <ul class="card-features">
+        <li><span class="check" style="color:#60a5fa">✓</span> Complete practical records</li>
+        <li><span class="check" style="color:#60a5fa">✓</span> Neatly structured layout</li>
+        <li><span class="check" style="color:#60a5fa">✓</span> Diagrams & experiments covered</li>
+        <li><span class="check" style="color:#60a5fa">✓</span> Step-by-step accuracy</li>
+      </ul>
+      <div class="card-upload">📁 PDF, Images, Word docs accepted</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider" style="margin:20px auto;"></div>
+
+<!-- ═══════════════════════ HOW IT WORKS ══════════════════ -->
+<section id="how" class="section">
+  <div style="text-align:center;padding:0 24px;">
+    <div class="sec-tag">Super simple</div>
+    <h2 class="sec-h2">Done in <span style="color:var(--cyan)">4 easy steps</span></h2>
+    <p class="sec-sub mx-auto">No complicated stuff. Just do this and relax 😎</p>
+  </div>
+
+  <div class="steps-grid" style="padding:0 24px;">
+    <div class="step-card glass-cyan fade-up">
+      <div class="step-num">01</div>
+      <div class="step-icon">🎯</div>
+      <div class="step-title">Pick a Service</div>
+      <p class="step-desc">Choose Assignment or Record. Both are affordable and fast.</p>
+    </div>
+    <div class="step-card glass-cyan fade-up">
+      <div class="step-num">02</div>
+      <div class="step-icon">📤</div>
+      <div class="step-title">Upload Files</div>
+      <p class="step-desc">Drop your PDF, images, or docs as reference material.</p>
+    </div>
+    <div class="step-card glass-cyan fade-up">
+      <div class="step-num">03</div>
+      <div class="step-icon">⚡</div>
+      <div class="step-title">We Get Cracking</div>
+      <p class="step-desc">Our team writes it neatly and correctly. You chill.</p>
+    </div>
+    <div class="step-card glass-cyan fade-up">
+      <div class="step-num">04</div>
+      <div class="step-icon">🎉</div>
+      <div class="step-title">Collect & Submit</div>
+      <p class="step-desc">Receive your completed work and submit it stress-free.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider" style="margin:20px auto;"></div>
+
+<!-- ═══════════════════════ ORDER FORM ════════════════════ -->
+<section id="order" class="section">
+  <div style="text-align:center;padding:0 24px;margin-bottom:48px;">
+    <div class="sec-tag">Ready to order?</div>
+    <h2 class="sec-h2">Place Your <span style="color:var(--cyan)">Order</span></h2>
+    <p class="sec-sub mx-auto">Fill in the details below. Upload your files. Done. 🔥</p>
+  </div>
+
+  <div class="order-wrap">
+    <!-- Success State -->
+    <div id="order-success" class="success-card glass-cyan" style="display:none;">
+      <div class="success-icon">🎉</div>
+      <div class="success-h">Order Placed!</div>
+      <p class="success-p">Your order is in the queue! We'll get started ASAP.<br>Expect us to reach out to your email soon. Chill 😎</p>
+      <button class="neon-btn btn-primary" style="margin:0 auto;" onclick="resetForm()">Place Another Order</button>
+    </div>
+
+    <!-- Form -->
+    <div id="order-form-wrap">
+      <div class="form-card glass-cyan">
+        <div class="error-box" id="form-error">
+          <span>⚠️</span>
+          <span id="error-text">Please fill in all fields and upload a file.</span>
+        </div>
+
+        <div class="form-fields">
+          <!-- Name + Email -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Your Name</label>
+              <input type="text" class="form-input" id="f-name" placeholder="e.g. Arjun Kumar">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-input" id="f-email" placeholder="you@example.com">
+            </div>
+          </div>
+
+          <!-- Service Type Pills -->
+          <div class="form-group">
+            <label class="form-label">Service Type</label>
+            <div class="service-pills">
+              <div class="service-pill selected" id="pill-assign" onclick="selectService('assignment')">
+                <div class="pill-icon">📝</div>
+                Assignment
+                <div class="pill-price" id="pill-assign-price">₹3 / page</div>
+              </div>
+              <div class="service-pill" id="pill-record" onclick="selectService('record')">
+                <div class="pill-icon">📚</div>
+                Record
+                <div class="pill-price" id="pill-record-price">₹4 / page</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pages + Deadline -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Number of Pages</label>
+              <input type="number" class="form-input" id="f-pages" value="1" min="1" max="500" oninput="updateCost()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Deadline</label>
+              <input type="date" class="form-input form-select" id="f-deadline">
+            </div>
+          </div>
+
+          <!-- File Upload -->
+          <div class="form-group">
+            <label class="form-label">Upload Reference File</label>
+            <div class="upload-zone" id="upload-zone" ondrop="handleDrop(event)" ondragover="dragOver(event)" ondragleave="dragLeave(event)">
+              <input type="file" id="f-file" accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.txt" onchange="handleFile(this)">
+              <div class="upload-icon">☁️</div>
+              <div class="upload-text">
+                <strong>Click to upload or drag & drop</strong>
+                PDF, Images, Word documents
+              </div>
+              <div class="upload-subtext">Max file size: 20MB</div>
+            </div>
+            <div class="file-preview" id="file-preview">
+              <div class="file-preview-icon">📄</div>
+              <div class="file-preview-info">
+                <div class="file-preview-name" id="file-name">filename.pdf</div>
+                <div class="file-preview-size" id="file-size">2.4 MB</div>
+              </div>
+              <button class="file-remove" onclick="removeFile()">✕</button>
+            </div>
+          </div>
+
+          <!-- Cost Estimate -->
+          <div class="cost-box">
+            <div>
+              <div class="cost-label">Estimated Total</div>
+              <div class="cost-calc" id="cost-calc">₹3 × 1 page</div>
+            </div>
+            <div class="cost-total" id="cost-total">₹3</div>
+          </div>
+
+          <!-- Submit -->
+          <button class="neon-btn form-submit" id="submit-btn" onclick="submitOrder()">
+            <span>⚡</span>
+            <span id="submit-text">Place Order</span>
+          </button>
+
+          <div class="form-note">After placing, we'll confirm via email. Queries? WhatsApp us anytime! 💬</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider" style="margin:20px auto;"></div>
+
+<!-- ═══════════════════════ CONTACT ═══════════════════════ -->
+<section id="contact" class="section">
+  <div class="contact-card glass-cyan">
+    <div class="sec-tag">Talk to us</div>
+    <h2 class="sec-h2">Got questions? <span style="color:var(--cyan)">We're here.</span></h2>
+    <p class="sec-sub mx-auto" style="margin:0 auto;">Don't overthink it. Just hit us up on WhatsApp or give us a call. We respond fast 🚀</p>
+    <div class="contact-btns">
+      <a href="tel:9391075296" class="contact-btn glass">
+        <div class="cbtn-icon" style="background:rgba(0,255,255,0.1);">📞</div>
+        <div class="cbtn-meta">
+          <div class="cbtn-tag">Call Us</div>
+          <div class="cbtn-val">9391075296</div>
+        </div>
+      </a>
+      <a href="https://wa.me/919391075296?text=Hi!%20I%20want%20help%20with%20my%20assignment." target="_blank" class="contact-btn" style="background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.2);">
+        <div class="cbtn-icon" style="background:rgba(37,211,102,0.15);">💬</div>
+        <div class="cbtn-meta">
+          <div class="cbtn-tag">WhatsApp</div>
+          <div class="cbtn-val">Chat Now</div>
+        </div>
+      </a>
+      <a href="mailto:karthikeyakeerthi2@gmail.com" class="contact-btn glass">
+        <div class="cbtn-icon" style="background:rgba(0,255,255,0.1);">✉️</div>
+        <div class="cbtn-meta">
+          <div class="cbtn-tag">Email Us</div>
+          <div class="cbtn-val">karthikeyakeerthi2@gmail.com</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ FOOTER ════════════════════════ -->
+<footer class="section">
+  <div class="footer-inner">
+    <div class="footer-logo">Stud<span>ento</span></div>
+    <div class="footer-copy">Made with ❤️ for students who just wanna chill</div>
+    <div class="footer-links">
+      <a href="tel:9391075296" class="footer-icon" title="Call">📞</a>
+      <a href="mailto:karthikeyakeerthi2@gmail.com" class="footer-icon" title="Email">✉️</a>
+      <a href="https://wa.me/919391075296" target="_blank" class="footer-icon" title="WhatsApp">💬</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════ WHATSAPP ══════════════════════ -->
+<div id="wa-float">
+  <div class="wa-popup glass-cyan" id="wa-popup">
+    <div class="wa-popup-header">
+      <div class="wa-status">
+        <div class="wa-dot"></div>
+        Studento Support
+      </div>
+      <button class="wa-close" onclick="closeWA()">✕</button>
+    </div>
+    <p class="wa-msg">👋 Hey! Need help with your assignment or record? Chat with us right now!</p>
+    <a href="https://wa.me/919391075296?text=Hi!%20I%20want%20help%20with%20my%20assignment." target="_blank" class="wa-link">Chat on WhatsApp →</a>
+  </div>
+  <button class="wa-btn" onclick="toggleWA()">
+    <div class="wa-pulse"></div>
+    💬
+  </button>
+</div>
+
+<!-- ═══════════════════════ ADMIN TRIGGER ════════════════ -->
+<button class="admin-trigger" onclick="openAdmin()" title="Admin">⚙</button>
+
+<!-- ═══════════════════════ ADMIN OVERLAY ════════════════ -->
+<div id="admin-overlay">
+  <div class="admin-panel">
+    <div class="admin-topbar">
+      <div class="admin-topbar-left">
+        <span class="admin-title">Stud<span>ento</span></span>
+        <span class="admin-badge">Admin Panel</span>
+      </div>
+      <button class="admin-close" onclick="closeAdmin()">✕ Close</button>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="admin-login-screen">
+      <div id="admin-login">
+        <div class="login-card glass-cyan" style="border-radius:20px;padding:36px;">
+          <div style="text-align:center;margin-bottom:28px;">
+            <div style="font-size:2.5rem;margin-bottom:12px;">🔐</div>
+            <div class="admin-title" style="font-size:1.4rem;">Admin Access</div>
+            <div style="font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:6px;">Enter credentials to continue</div>
+          </div>
+          <div class="error-box" id="login-error" style="margin-bottom:16px;">
+            <span>⚠️</span>
+            <span id="login-error-text">Invalid credentials</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label class="form-label">Email</label>
+              <input type="email" class="form-input" id="admin-email" placeholder="admin email">
+            </div>
+            <div>
+              <label class="form-label">Password</label>
+              <input type="password" class="form-input" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+            </div>
+            <button class="neon-btn form-submit" onclick="doLogin()">🔓 Access Dashboard</button>
+          </div>
+          <div style="text-align:center;margin-top:16px;font-size:0.75rem;color:rgba(255,255,255,0.25);">Demo: use email "admin" + pass "studento123"</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="admin-dashboard" style="display:none;flex:1;overflow:hidden;flex-direction:column;">
+      <!-- Mobile tabs -->
+      <div class="admin-mobile-tabs">
+        <button class="admin-mobile-tab active" onclick="switchTab('orders',this)">📦 Orders</button>
+        <button class="admin-mobile-tab" onclick="switchTab('prices',this)">💰 Prices</button>
+        <button class="admin-mobile-tab" onclick="switchTab('content',this)">✏️ Content</button>
+      </div>
+
+      <div class="admin-body">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+          <button class="admin-tab active" id="tab-orders" onclick="switchTab('orders',this)"><span class="admin-tab-icon">📦</span> Order Tracker</button>
+          <button class="admin-tab" id="tab-prices" onclick="switchTab('prices',this)"><span class="admin-tab-icon">💰</span> Price Manager</button>
+          <button class="admin-tab" id="tab-content" onclick="switchTab('content',this)"><span class="admin-tab-icon">✏️</span> Content Editor</button>
+          <div style="flex:1;"></div>
+          <button class="admin-tab" onclick="adminLogout()" style="color:rgba(255,82,82,0.6)"><span class="admin-tab-icon">🚪</span> Logout</button>
+        </div>
+
+        <!-- Content -->
+        <div class="admin-content">
+          <!-- ORDERS TAB -->
+          <div id="tab-content-orders">
+            <div class="admin-stats">
+              <div class="astat">
+                <div class="astat-label">Pending</div>
+                <div class="astat-val" style="color:#fbbf24" id="stat-pending">0</div>
+              </div>
+              <div class="astat">
+                <div class="astat-label">In Progress</div>
+                <div class="astat-val" style="color:#60a5fa" id="stat-inprog">0</div>
+              </div>
+              <div class="astat">
+                <div class="astat-label">Done</div>
+                <div class="astat-val" style="color:#4ade80" id="stat-done">0</div>
+              </div>
+              <div class="astat">
+                <div class="astat-label">Revenue</div>
+                <div class="astat-val" style="color:var(--cyan)" id="stat-rev">₹0</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="orders-table" id="orders-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Service</th>
+                    <th>Pages</th>
+                    <th>Deadline</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody">
+                  <tr><td colspan="6" class="empty-orders">No orders yet. Share the site with your students! 🚀</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PRICES TAB -->
+          <div id="tab-content-prices" style="display:none;">
+            <div style="max-width:420px;">
+              <div class="editor-section">
+                <span class="editor-label">Assignment Price (₹ per page)</span>
+                <div class="price-input-wrap">
+                  <div class="price-prefix">₹</div>
+                  <input type="number" class="price-input" id="admin-assign-price" min="1" value="3" oninput="liveUpdatePrices()">
+                </div>
+              </div>
+              <div class="editor-section">
+                <span class="editor-label">Record Price (₹ per page)</span>
+                <div class="price-input-wrap">
+                  <div class="price-prefix">₹</div>
+                  <input type="number" class="price-input" id="admin-record-price" min="1" value="4" oninput="liveUpdatePrices()">
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <button class="neon-btn save-btn" onclick="savePrices()">💾 Save Prices</button>
+                <span class="save-msg" id="price-save-msg">Prices saved! ✅</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONTENT TAB -->
+          <div id="tab-content-content" style="display:none;">
+            <div style="max-width:520px;display:flex;flex-direction:column;gap:20px;">
+              <div class="editor-section" style="margin-bottom:0;">
+                <span class="editor-label">Hero Description</span>
+                <textarea class="content-textarea" id="admin-hero-text" rows="4"></textarea>
+              </div>
+              <div class="editor-section" style="margin-bottom:0;">
+                <span class="editor-label">Assignment Description</span>
+                <textarea class="content-textarea" id="admin-assign-desc" rows="3"></textarea>
+              </div>
+              <div class="editor-section" style="margin-bottom:0;">
+                <span class="editor-label">Record Description</span>
+                <textarea class="content-textarea" id="admin-record-desc" rows="3"></textarea>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <button class="neon-btn save-btn" onclick="saveContent()">💾 Save Content</button>
+                <span class="save-msg" id="content-save-msg">Content saved! ✅</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let state = {
+  assignPrice: 3,
+  recordPrice: 4,
+  selectedService: 'assignment',
+  selectedFile: null,
+  orders: [],
+  heroText: "Too many assignments? No time to write records? Don't worry. Studento helps you finish your work fast and easy. Upload your reference. We write it. You relax.",
+  assignDesc: "We write clean and neat assignments based on your reference material.",
+  recordDesc: "We complete your practical records neatly and correctly.",
+  adminLoggedIn: false,
+};
+
+// Try to restore from localStorage
+try {
+  const saved = localStorage.getItem('studento_state');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state = { ...state, ...parsed, selectedFile: null, adminLoggedIn: false };
+  }
+} catch(e) {}
+
+function saveState() {
+  try {
+    const toSave = { ...state, selectedFile: null, adminLoggedIn: false };
+    localStorage.setItem('studento_state', JSON.stringify(toSave));
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOADER
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    initPage();
+  }, 1400);
+});
+
+function initPage() {
+  updatePageFromState();
+  setMinDate();
+}
+
+function updatePageFromState() {
+  // Hero
+  document.getElementById('hero-text').textContent = state.heroText;
+  document.getElementById('admin-hero-text').value = state.heroText;
+  // Prices
+  document.getElementById('stat-assign').textContent = '₹' + state.assignPrice;
+  document.getElementById('stat-record').textContent = '₹' + state.recordPrice;
+  document.getElementById('assign-price-display').textContent = '₹' + state.assignPrice;
+  document.getElementById('record-price-display').textContent = '₹' + state.recordPrice;
+  document.getElementById('pill-assign-price').textContent = '₹' + state.assignPrice + ' / page';
+  document.getElementById('pill-record-price').textContent = '₹' + state.recordPrice + ' / page';
+  document.getElementById('admin-assign-price').value = state.assignPrice;
+  document.getElementById('admin-record-price').value = state.recordPrice;
+  // Descriptions
+  document.getElementById('assign-desc-display').textContent = state.assignDesc;
+  document.getElementById('record-desc-display').textContent = state.recordDesc;
+  document.getElementById('admin-assign-desc').value = state.assignDesc;
+  document.getElementById('admin-record-desc').value = state.recordDesc;
+  // Cost
+  updateCost();
+  // Orders
+  renderOrders();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVBAR SCROLL
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ═══════════════════════════════════════════════════════════════
+// SCROLL ANIMATIONS
+// ═══════════════════════════════════════════════════════════════
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ═══════════════════════════════════════════════════════════════
+// SERVICE SELECTION
+// ═══════════════════════════════════════════════════════════════
+function selectService(type) {
+  state.selectedService = type;
+  document.getElementById('pill-assign').classList.toggle('selected', type === 'assignment');
+  document.getElementById('pill-record').classList.toggle('selected', type === 'record');
+  updateCost();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COST CALCULATOR
+// ═══════════════════════════════════════════════════════════════
+function updateCost() {
+  const pages = parseInt(document.getElementById('f-pages')?.value) || 1;
+  const price = state.selectedService === 'assignment' ? state.assignPrice : state.recordPrice;
+  const total = price * pages;
+  const el = document.getElementById('cost-calc');
+  const et = document.getElementById('cost-total');
+  const sb = document.getElementById('submit-text');
+  if (el) el.textContent = `₹${price} × ${pages} page${pages !== 1 ? 's' : ''}`;
+  if (et) et.textContent = `₹${total}`;
+  if (sb) sb.textContent = `Place Order — ₹${total}`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FILE HANDLING
+// ═══════════════════════════════════════════════════════════════
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { showError('File too large! Max 20MB.'); return; }
+  state.selectedFile = file;
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('file-size').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+  document.getElementById('file-preview').classList.add('show');
+  document.getElementById('upload-zone').style.borderColor = 'rgba(0,255,255,0.5)';
+}
+
+function removeFile() {
+  state.selectedFile = null;
+  document.getElementById('f-file').value = '';
+  document.getElementById('file-preview').classList.remove('show');
+  document.getElementById('upload-zone').style.borderColor = 'rgba(0,255,255,0.2)';
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('f-file').files = dt.files;
+    handleFile(document.getElementById('f-file'));
+  }
+  dragLeave();
+}
+function dragOver(e) { e.preventDefault(); document.getElementById('upload-zone').classList.add('drag-over'); }
+function dragLeave() { document.getElementById('upload-zone').classList.remove('drag-over'); }
+
+// ═══════════════════════════════════════════════════════════════
+// DATE
+// ═══════════════════════════════════════════════════════════════
+function setMinDate() {
+  const today = new Date().toISOString().split('T')[0];
+  const el = document.getElementById('f-deadline');
+  if (el) el.min = today;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ORDER SUBMIT
+// ═══════════════════════════════════════════════════════════════
+function showError(msg) {
+  const box = document.getElementById('form-error');
+  document.getElementById('error-text').textContent = msg;
+  box.classList.add('show');
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  setTimeout(() => box.classList.remove('show'), 4000);
+}
+
+function submitOrder() {
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const pages = parseInt(document.getElementById('f-pages').value);
+  const deadline = document.getElementById('f-deadline').value;
+
+  if (!name) { showError('Please enter your name.'); return; }
+  if (!email || !email.includes('@')) { showError('Please enter a valid email.'); return; }
+  if (!pages || pages < 1) { showError('Please enter number of pages.'); return; }
+  if (!deadline) { showError('Please pick a deadline.'); return; }
+  if (!state.selectedFile) { showError('Please upload your reference file.'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div style="width:20px;height:20px;border:2px solid rgba(0,0,0,0.2);border-top-color:#0b1120;border-radius:50%;animation:spin 0.8s linear infinite;"></div> Placing Order...';
+
+  setTimeout(() => {
+    const price = state.selectedService === 'assignment' ? state.assignPrice : state.recordPrice;
+    const order = {
+      id: Date.now(),
+      student_name: name,
+      email: email,
+      service_type: state.selectedService,
+      pages: pages,
+      deadline: deadline,
+      total_price: price * pages,
+      file_name: state.selectedFile.name,
+      status: 'pending',
+      created_at: new Date().toLocaleDateString(),
+    };
+    state.orders.unshift(order);
+    saveState();
+    renderOrders();
+
+    // Show success
+    document.getElementById('order-form-wrap').style.display = 'none';
+    document.getElementById('order-success').style.display = 'block';
+    btn.disabled = false;
+  }, 1500);
+}
+
+function resetForm() {
+  document.getElementById('order-form-wrap').style.display = 'block';
+  document.getElementById('order-success').style.display = 'none';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-email').value = '';
+  document.getElementById('f-pages').value = 1;
+  document.getElementById('f-deadline').value = '';
+  removeFile();
+  selectService('assignment');
+  updateCost();
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = false;
+  updateCost();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WHATSAPP
+// ═══════════════════════════════════════════════════════════════
+let waOpen = false;
+setTimeout(() => { if (!waOpen) { document.getElementById('wa-popup').classList.add('open'); waOpen = true; } }, 5000);
+function toggleWA() {
+  waOpen = !waOpen;
+  document.getElementById('wa-popup').classList.toggle('open', waOpen);
+}
+function closeWA() { waOpen = false; document.getElementById('wa-popup').classList.remove('open'); }
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════════════════
+function openAdmin() {
+  document.getElementById('admin-overlay').classList.add('open');
+  if (state.adminLoggedIn) showDashboard();
+  else showLoginScreen();
+}
+
+function closeAdmin() {
+  document.getElementById('admin-overlay').classList.remove('open');
+}
+
+// Close on overlay click
+document.getElementById('admin-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeAdmin();
+});
+
+function showLoginScreen() {
+  document.getElementById('admin-login-screen').style.display = 'block';
+  document.getElementById('admin-dashboard').style.display = 'none';
+}
+
+function showDashboard() {
+  document.getElementById('admin-login-screen').style.display = 'none';
+  document.getElementById('admin-dashboard').style.display = 'flex';
+  updateAdminStats();
+}
+
+function doLogin() {
+  const email = document.getElementById('admin-email').value.trim();
+  const pass = document.getElementById('admin-pass').value;
+  const errBox = document.getElementById('login-error');
+  const errTxt = document.getElementById('login-error-text');
+
+  // Demo credentials (in real app, use Supabase auth)
+  if ((email === 'karthikeyakeerthi2@gmail.com' || email === 'admin') && pass === 'studento123') {
+    state.adminLoggedIn = true;
+    errBox.classList.remove('show');
+    showDashboard();
+  } else {
+    errTxt.textContent = 'Wrong email or password. Try "admin" + "studento123"';
+    errBox.classList.add('show');
+    document.getElementById('admin-pass').value = '';
+  }
+}
+
+function adminLogout() {
+  state.adminLoggedIn = false;
+  showLoginScreen();
+  document.getElementById('admin-email').value = '';
+  document.getElementById('admin-pass').value = '';
+}
+
+// ─── Tab switching ───────────────────────────────────────────
+let activeTabId = 'orders';
+function switchTab(tab, btn) {
+  activeTabId = tab;
+  // Hide all content
+  ['orders','prices','content'].forEach(t => {
+    document.getElementById('tab-content-' + t).style.display = 'none';
+  });
+  document.getElementById('tab-content-' + tab).style.display = 'block';
+
+  // Update sidebar tabs
+  document.querySelectorAll('.admin-tab').forEach(el => el.classList.remove('active'));
+  const sidebarTab = document.getElementById('tab-' + tab);
+  if (sidebarTab) sidebarTab.classList.add('active');
+
+  // Update mobile tabs
+  document.querySelectorAll('.admin-mobile-tab').forEach(el => el.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+// ─── Orders rendering ────────────────────────────────────────
+function renderOrders() {
+  const tbody = document.getElementById('orders-tbody');
+  if (!tbody) return;
+  if (state.orders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-orders">No orders yet. Share the site with your students! 🚀</td></tr>';
+    updateAdminStats();
+    return;
+  }
+  tbody.innerHTML = state.orders.map(o => `
+    <tr>
+      <td>
+        <div style="font-weight:600;color:white">${o.student_name}</div>
+        <div style="font-size:0.72rem;color:rgba(255,255,255,0.35)">${o.email}</div>
+      </td>
+      <td>
+        <span style="padding:2px 8px;border-radius:6px;font-size:0.75rem;font-weight:600;
+          background:${o.service_type==='assignment'?'rgba(0,255,255,0.1)':'rgba(59,130,246,0.1)'};
+          color:${o.service_type==='assignment'?'#00ffff':'#60a5fa'}">
+          ${o.service_type}
+        </span>
+      </td>
+      <td style="color:rgba(255,255,255,0.7)">${o.pages}</td>
+      <td style="color:rgba(255,255,255,0.5);font-size:0.8rem">${o.deadline}</td>
+      <td style="font-weight:700;color:var(--cyan)">₹${o.total_price}</td>
+      <td>
+        <select class="status-select status-${o.status}" onchange="updateOrderStatus(${o.id}, this)"
+          style="background:${o.status==='pending'?'rgba(251,191,36,0.12)':o.status==='in_progress'?'rgba(59,130,246,0.12)':'rgba(34,197,94,0.12)'};
+                 color:${o.status==='pending'?'#fbbf24':o.status==='in_progress'?'#60a5fa':'#4ade80'}">
+          <option value="pending" ${o.status==='pending'?'selected':''}>⏳ Pending</option>
+          <option value="in_progress" ${o.status==='in_progress'?'selected':''}>🔄 In Progress</option>
+          <option value="done" ${o.status==='done'?'selected':''}>✅ Done</option>
+        </select>
+      </td>
+    </tr>
+  `).join('');
+  updateAdminStats();
+}
+
+function updateOrderStatus(id, sel) {
+  const order = state.orders.find(o => o.id === id);
+  if (order) {
+    order.status = sel.value;
+    const colors = { pending: ['rgba(251,191,36,0.12)','#fbbf24'], in_progress: ['rgba(59,130,246,0.12)','#60a5fa'], done: ['rgba(34,197,94,0.12)','#4ade80'] };
+    sel.style.background = colors[sel.value][0];
+    sel.style.color = colors[sel.value][1];
+    saveState();
+    updateAdminStats();
+  }
+}
+
+function updateAdminStats() {
+  const pending = state.orders.filter(o => o.status === 'pending').length;
+  const inProg = state.orders.filter(o => o.status === 'in_progress').length;
+  const done = state.orders.filter(o => o.status === 'done').length;
+  const rev = state.orders.filter(o => o.status === 'done').reduce((s,o) => s + o.total_price, 0);
+  const p = document.getElementById('stat-pending'); if(p) p.textContent = pending;
+  const ip = document.getElementById('stat-inprog'); if(ip) ip.textContent = inProg;
+  const d = document.getElementById('stat-done'); if(d) d.textContent = done;
+  const r = document.getElementById('stat-rev'); if(r) r.textContent = '₹' + rev;
+}
+
+// ─── Price saving ────────────────────────────────────────────
+function liveUpdatePrices() {
+  state.assignPrice = parseInt(document.getElementById('admin-assign-price').value) || 3;
+  state.recordPrice = parseInt(document.getElementById('admin-record-price').value) || 4;
+  document.getElementById('assign-price-display').textContent = '₹' + state.assignPrice;
+  document.getElementById('record-price-display').textContent = '₹' + state.recordPrice;
+  document.getElementById('stat-assign').textContent = '₹' + state.assignPrice;
+  document.getElementById('stat-record').textContent = '₹' + state.recordPrice;
+  document.getElementById('pill-assign-price').textContent = '₹' + state.assignPrice + ' / page';
+  document.getElementById('pill-record-price').textContent = '₹' + state.recordPrice + ' / page';
+  updateCost();
+}
+
+function savePrices() {
+  liveUpdatePrices();
+  saveState();
+  const msg = document.getElementById('price-save-msg');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 3000);
+}
+
+// ─── Content saving ──────────────────────────────────────────
+function saveContent() {
+  state.heroText = document.getElementById('admin-hero-text').value;
+  state.assignDesc = document.getElementById('admin-assign-desc').value;
+  state.recordDesc = document.getElementById('admin-record-desc').value;
+
+  document.getElementById('hero-text').textContent = state.heroText;
+  document.getElementById('assign-desc-display').textContent = state.assignDesc;
+  document.getElementById('record-desc-display').textContent = state.recordDesc;
+
+  saveState();
+  const msg = document.getElementById('content-save-msg');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT ON DOM READY (for elements that need values from state)
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  setMinDate();
+  // Set textareas from state
+  const hat = document.getElementById('admin-hero-text');
+  const aat = document.getElementById('admin-assign-desc');
+  const rat = document.getElementById('admin-record-desc');
+  if(hat) hat.value = state.heroText;
+  if(aat) aat.value = state.assignDesc;
+  if(rat) rat.value = state.recordDesc;
+});
+</script>
+</body>
+</html>
